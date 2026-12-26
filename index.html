@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新标签页</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="topbar">
+  <button class="icon-btn" id="btn-theme" title="切换主题" aria-label="切换主题">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4.2"/>
+      <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+    </svg>
+  </button>
+  <button class="icon-btn" id="btn-bg" title="背景" aria-label="背景设置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4.5" width="18" height="15" rx="2.6"/>
+      <circle cx="8.6" cy="9.6" r="1.5"/>
+      <path d="M3.4 17.4l4.9-4.6a1.6 1.6 0 0 1 2.2 0l3.2 3.1"/>
+      <path d="M13.2 14.3l1.6-1.5a1.6 1.6 0 0 1 2.2 0l3.5 3.3"/>
+    </svg>
+  </button>
+  <button class="icon-btn" id="btn-edit" title="编辑书签" aria-label="编辑书签">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20h4.2L19 9.2a2.1 2.1 0 0 0 0-3l-1.2-1.2a2.1 2.1 0 0 0-3 0L4 15.8V20z"/>
+      <path d="M13.6 6.4l4 4"/>
+    </svg>
+  </button>
+</div>
+
+<div class="panel" id="panel">
+  <h4>背景</h4>
+  <div class="swatches" id="swatches"></div>
+  <div class="panel-actions">
+    <button class="btn" id="btn-upload">上传本地图片…</button>
+    <button class="btn danger" id="btn-reset">恢复默认设置</button>
+  </div>
+  <input type="file" id="file-input" accept="image/*" hidden>
+</div>
+
+<main class="stage">
+
+  <header class="clock-wrap">
+    <div class="clock">
+      <span id="hhmm">--:--</span>
+      <span class="sec" id="ss">--</span>
+      <span class="meridiem" id="meridiem"></span>
+    </div>
+    <div class="subline">
+      <span id="greet">你好</span>
+      <span class="dot"></span>
+      <span id="date"></span>
+      <span class="dot"></span>
+      <span id="lunar"></span>
+    </div>
+  </header>
+
+  <section class="search-area">
+    <nav class="tab-groups" id="tab-groups" aria-label="标签页分组" hidden></nav>
+    <form class="search-box" id="search-form" autocomplete="off">
+      <svg class="lens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="10.8" cy="10.8" r="6.6"/>
+        <path d="M15.6 15.6L21 21"/>
+      </svg>
+      <input type="text" id="q" placeholder="搜索，或输入网址…" spellcheck="false" autocomplete="off">
+      <span class="hint-key">/</span>
+    </form>
+
+    <div class="engines" id="engines"></div>
+    <div class="eng-hint">拖动调整顺序 · 点 × 移除 · 点淡色的加回来</div>
+  </section>
+
+  <div class="edit-tip">编辑模式：点 <b>×</b> 删除，点 <b>+</b> 添加</div>
+
+  <nav class="bookmarks" id="bookmarks"></nav>
+
+  <footer class="footer">
+    <div><kbd>/</kbd> 或 <kbd>⌘K</kbd> 聚焦搜索 · <kbd>Alt</kbd>+<kbd>B</kbd> 打开收藏夹 · 输入 <kbd>g</kbd>/<kbd>b</kbd>/<kbd>bd</kbd> + 空格 可临时换引擎</div>
+    <div>数据仅保存在本机浏览器</div>
+  </footer>
+
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h3>添加书签</h3>
+    <div class="field">
+      <label for="dlg-name">名称</label>
+      <input type="text" id="dlg-name" placeholder="例如：掘金" required>
+    </div>
+    <div class="field">
+      <label for="dlg-url">链接</label>
+      <input type="text" id="dlg-url" placeholder="https://juejin.cn" required>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" value="cancel" type="button" id="dlg-cancel">取消</button>
+      <button class="btn primary" value="ok" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 收藏夹 -->
+<div class="bm-overlay" id="bm-overlay">
+  <div class="bm-dialog" id="bm-dialog" role="dialog" aria-modal="true" aria-label="收藏夹">
+    <header class="bm-head">
+      <h2>收藏夹<span class="bm-count" id="bm-count"></span></h2>
+      <div class="bm-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="10.8" cy="10.8" r="6.6"/>
+          <path d="M15.6 15.6L21 21"/>
+        </svg>
+        <input type="text" id="bm-search" placeholder="搜索收藏夹…" spellcheck="false">
+      </div>
+      <button class="icon-btn" id="bm-close" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="bm-import" id="bm-import">
+      <span>当前是网页方式，读不到浏览器收藏夹，可导入 Chrome 导出的书签文件。</span>
+      <button class="btn small" id="bm-import-btn" type="button">导入 bookmarks.html</button>
+      <input type="file" id="bm-file" accept=".html,.htm,text/html" hidden>
+    </div>
+
+    <select class="bm-folder-select" id="bm-folder-select" aria-label="选择文件夹"></select>
+
+    <div class="bm-body">
+      <aside class="bm-side" id="bm-tree"></aside>
+      <main class="bm-main">
+        <div class="bm-list" id="bm-list"></div>
+        <div class="bm-empty" id="bm-empty">这里还没有书签</div>
+      </main>
+    </div>
+
+    <footer class="bm-foot" id="bm-hint"></footer>
+  </div>
+</div>
+
+<!-- 添加自定义搜索引擎 -->
+<dialog id="dlg-custom">
+  <h3>添加自定义搜索引擎</h3>
+  <div class="field">
+    <label for="eng-name">名称</label>
+    <input type="text" id="eng-name" placeholder="例如：淘宝" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="eng-url">搜索地址</label>
+    <input type="text" id="eng-url" placeholder="https://example.com/search?q=%s" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="eng-prefix">快捷前缀（可选）</label>
+    <input type="text" id="eng-prefix" placeholder="1-3 位字母，如 tb" autocomplete="off" maxlength="3">
+  </div>
+  <p class="eng-msg" id="eng-msg"></p>
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="eng-cancel">取消</button>
+    <button class="btn primary" type="button" id="eng-save">添加</button>
+  </div>
+</dialog>
+
+<!-- 站点库：按分类挑选预制站点 -->
+<div class="lib-overlay" id="lib-overlay">
+  <div class="lib-dialog" role="dialog" aria-modal="true" aria-label="站点库">
+    <header class="lib-head">
+      <h2>添加站点<span class="lib-count" id="lib-count"></span></h2>
+      <div class="lib-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="10.8" cy="10.8" r="6.6"/>
+          <path d="M15.6 15.6L21 21"/>
+        </svg>
+        <input type="text" id="lib-search" placeholder="搜索站点…" spellcheck="false">
+      </div>
+      <button class="icon-btn" id="lib-close" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="lib-body">
+      <aside class="lib-side" id="lib-cats"></aside>
+      <main class="lib-main" id="lib-sites"></main>
+    </div>
+
+    <footer class="lib-foot">
+      <span class="lib-hint">点站点直接加入首页，已加入的显示为对勾</span>
+      <button class="btn small" id="lib-custom" type="button">＋ 自定义站点</button>
+    </footer>
+  </div>
+</div>
+
+<script src="logos.js"></script>
+<script src="app.js"></script>
+<script src="folders.js"></script>
+<script src="tab-groups.js"></script>
+</body>
+</html>
